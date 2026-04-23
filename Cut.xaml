@@ -1,0 +1,141 @@
+<UserControl x:Class="TestCut.CutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:TestCut"
+             xmlns:extensions="clr-namespace:ArcGIS.Desktop.Extensions;assembly=ArcGIS.Desktop.Extensions"
+             xmlns:controls="clr-namespace:ArcGIS.Desktop.Framework.Controls;assembly=ArcGIS.Desktop.Framework"
+             mc:Ignorable="d"
+             d:DesignHeight="400" d:DesignWidth="300"
+             d:DataContext="{Binding Path=ui.CutViewModel}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <extensions:DesignOnlyResourceDictionary Source="pack://application:,,,/ArcGIS.Desktop.Framework;component\Themes\Default.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <Grid Margin="4">
+    <Grid.RowDefinitions>
+      <!-- 標題列 -->
+      <RowDefinition Height="Auto"/>
+      <!-- 圖層選取區 -->
+      <RowDefinition Height="Auto"/>
+      <!-- 選取工具按鈕列 -->
+      <RowDefinition Height="Auto"/>
+      <!-- 區隔 -->
+      <RowDefinition Height="4"/>
+      <!-- 已選取圖徵標籤 -->
+      <RowDefinition Height="Auto"/>
+      <!-- 已選取圖徵清單（固定高度，不充滿剩餘空間） -->
+      <RowDefinition Height="Auto"/>
+      <!-- 狀態文字 -->
+      <RowDefinition Height="Auto"/>
+      <!-- Split 按鈕 -->
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- ===== 標題 ===== -->
+    <DockPanel Grid.Row="0" LastChildFill="true" KeyboardNavigation.TabNavigation="Local" Height="30">
+      <TextBlock Text="{Binding Heading}" Style="{DynamicResource Esri_TextBlockDockPaneHeader}">
+        <TextBlock.ToolTip>
+          <WrapPanel Orientation="Vertical" MaxWidth="300">
+            <TextBlock Text="{Binding Heading}" TextWrapping="Wrap"/>
+          </WrapPanel>
+        </TextBlock.ToolTip>
+      </TextBlock>
+    </DockPanel>
+
+    <!-- ===== 圖層選取區 ===== -->
+    <GroupBox Grid.Row="1" Header="選取圖層" Padding="4" Margin="0,2">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 圖層下拉選單（只列出 PolygonZ 圖層） -->
+        <ComboBox Grid.Column="0"
+                  Name="LayerComboBox"
+                  ItemsSource="{Binding AvailableLayers}"
+                  SelectedItem="{Binding SelectedLayer, Mode=TwoWay}"
+                  Style="{DynamicResource Esri_ComboBoxStyle}"
+                  ToolTip="選擇要裁切的含 Z 值面圖層">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <!-- 重新整理按鈕 -->
+        <Button Grid.Column="1"
+                Content="↺"
+                Width="28" Margin="4,0,0,0"
+                Command="{Binding RefreshLayersCommand}"
+                Style="{DynamicResource Esri_ButtonStyle}"
+                ToolTip="重新整理圖層清單"/>
+      </Grid>
+    </GroupBox>
+
+    <!-- ===== 選取工具按鈕列 ===== -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,2,0,2">
+      <!-- 啟動圖徵選取工具 -->
+      <Button Name="SelectToolButton"
+              Content="▌▶  變更選取"
+              Height="26" Margin="0,0,4,0" Padding="6,0"
+              Command="{Binding ActivateSelectToolCommand}"
+              Style="{DynamicResource Esri_ButtonStyle}"
+              ToolTip="啟動選取工具，在地圖上框選要裁切的圖徵"/>
+    </StackPanel>
+
+    <!-- ===== 區隔 ===== -->
+    <Separator Grid.Row="3"/>
+
+    <!-- ===== 已選取圖徵標籤 ===== -->
+    <TextBlock Grid.Row="4"
+               Text="已選取圖徵"
+               FontWeight="SemiBold"
+               Margin="2,4,2,2"
+               Style="{DynamicResource Esri_TextBlockRegular}"/>
+
+    <!-- ===== 已選取圖徵清單 ===== -->
+    <ListBox Grid.Row="5"
+             Name="SelectedFeaturesListBox"
+             ItemsSource="{Binding SelectedFeatureItems}"
+             SelectedItem="{Binding SelectedFeatureItem, Mode=TwoWay}"
+             Margin="0,0,0,4"
+             Height="90"
+             Style="{DynamicResource Esri_ListBoxStyle}"
+             ToolTip="點擊列表項目可在地圖上亮顯該圖徵">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding DisplayText}"
+                     TextTrimming="CharacterEllipsis"
+                     ToolTip="{Binding DisplayText}"
+                     Style="{DynamicResource Esri_TextBlockRegular}"/>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- ===== 選取狀態文字 ===== -->
+    <TextBlock Grid.Row="6"
+               Text="{Binding SelectionStatus}"
+               Foreground="{DynamicResource Esri_TextStyleColorBrush}"
+               FontSize="11" Margin="2,0,2,4"
+               TextWrapping="Wrap"
+               Style="{DynamicResource Esri_TextBlockRegular}"/>
+
+    <!-- ===== Split 啟動按鈕 ===== -->
+    <Button Grid.Row="7"
+            Name="SplitButton"
+            Content="✂  Split"
+            Height="32"
+            FontSize="13"
+            Command="{Binding ActivateSplitCommand}"
+            Style="{DynamicResource Esri_ButtonStyle}"
+            ToolTip="啟動 Split 工具：在地圖上繪製裁切線以切割選取的面圖徵"/>
+  </Grid>
+</UserControl>

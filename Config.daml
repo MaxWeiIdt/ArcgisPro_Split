@@ -1,0 +1,46 @@
+﻿<ArcGIS defaultAssembly="TestCut.dll" defaultNamespace="TestCut" xmlns="http://schemas.esri.com/DADF/Registry" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
+  <AddInInfo id="{3bdd4423-1017-4437-b6e4-efcd72beca5e}" version="1.0" desktopVersion="3.6.59527" product="ArcGISPro">
+    <Name>TestCut</Name>
+    <Description>TestCut description</Description>
+    <Image>Images\AddinDesktop32.png</Image>
+    <Author>maxw</Author>
+    <Company>HP Inc.</Company>
+    <Date>2026/4/22 上午 09:58:06</Date>
+    <Subject>Framework</Subject>
+    <!-- Note subject can be one or more of these topics:
+                    Content, Framework, Editing, Geodatabase, Geometry, Geoprocessing, Layouts, Map Authoring, Map Exploration -->
+  </AddInInfo>
+  <modules>
+    <insertModule id="TestCut_Module" className="Module1" autoLoad="false" caption="Module1">
+      <!-- uncomment to have the control hosted on a separate tab-->
+      <tabs>
+        <!--<tab id="TestCut_Tab1" caption="New Tab">
+          <group refID="TestCut_Group1"/>
+        </tab>-->
+      </tabs>
+      <groups>
+        <!-- comment this out if you have no controls on the Addin tab to avoid
+              an empty group-->
+        <group id="TestCut_Group1" caption="Group 1" appearsOnAddInTab="true">
+          <!-- host controls within groups -->
+          <button refID="TestCut_Cut_ShowButton" size="large" />
+          <tool refID="TestCut_CutTool" size="large" />
+        </group>
+      </groups>
+      <controls>
+        <!-- add your controls here -->
+        <button id="TestCut_Cut_ShowButton" caption="Show Cut" className="Cut_ShowButton" loadOnClick="true" smallImage="GenericButtonPurple16" largeImage="GenericButtonPurple32">
+          <tooltip heading="Show Dockpane">Show Dockpane<disabledText /></tooltip>
+        </button>
+        <tool id="TestCut_CutTool" caption="CutTool" className="CutTool" loadOnClick="true" smallImage="GenericButtonRed16" largeImage="GenericButtonRed32" condition="esri_mapping_mapPane">
+          <tooltip heading="Tooltip Heading">Tooltip text<disabledText /></tooltip>
+        </tool>
+      </controls>
+      <dockPanes>
+        <dockPane id="TestCut_Cut" caption="Cut" smallImage="BexDog16" className="CutViewModel" dock="group" dockWith="esri_core_projectDockPane">
+          <content className="CutView" />
+        </dockPane>
+      </dockPanes>
+    </insertModule>
+  </modules>
+</ArcGIS>
