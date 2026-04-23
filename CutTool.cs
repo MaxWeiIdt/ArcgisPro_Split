@@ -36,13 +36,39 @@ namespace TestCut
             UseSnapping = true;
         }
 
+        private bool _hasOngoingSketch = false;
+
         protected override Task OnToolActivateAsync(bool active)
         {
+            if (active) _hasOngoingSketch = false;
             return base.OnToolActivateAsync(active);
+        }
+
+        protected override Task<bool> OnSketchModifiedAsync()
+        {
+            _hasOngoingSketch = true;
+            return base.OnSketchModifiedAsync();
+        }
+
+        protected override Task<bool> OnSketchCanceledAsync()
+        {
+            if (_hasOngoingSketch)
+            {
+                // 有未完成的繪製 -> 取消繪製並切換到選取模式
+                _hasOngoingSketch = false;
+                FrameworkApplication.SetCurrentToolAsync("esri_mapping_selectByRectangleTool");
+            }
+            else
+            {
+                // 沒有繪製中的草圖 -> 切換回 exploreTool 工具
+                FrameworkApplication.SetCurrentToolAsync("esri_mapping_exploreTool");
+            }
+            return base.OnSketchCanceledAsync();
         }
 
         protected override async Task<bool> OnSketchCompleteAsync(Geometry geometry)
         {
+            _hasOngoingSketch = false;
             if (TargetLayer == null)
             {
                 MessageBox.Show("尚未選取目標圖層，請先在 Cut 面板中選擇面圖層。", "CutTool");
@@ -101,13 +127,23 @@ namespace TestCut
                             if (cutResults == null || cutResults.Count < 2)
                                 continue; // 裁切線未貫穿該圖徵，跳過
 
-                            // 第一塊：修改原圖徵幾何（需指定 Shape 欄位名稱）
+                            // 找出面積最大的一塊，用來修改保留原圖徵（保留 OID）
+                            var sortedResults = cutResults
+                                .Select(g => g as Polygon)
+                                .Where(p => p != null)
+                                .OrderByDescending(p => Math.Abs(p.Area)) // 比較絕對面積
+                                .ToList();
+
+                            if (sortedResults.Count < 2)
+                                continue;
+
+                            // 第一塊（面積最大）：修改原圖徵幾何（需指定 Shape 欄位名稱）
                             var shapeFieldName = TargetLayer.GetFeatureClass()
                                 .GetDefinition().GetShapeField();
-                            editOp.Modify(feature, shapeFieldName, cutResults[0]);
+                            editOp.Modify(feature, shapeFieldName, sortedResults[0]);
 
-                            // 第二塊以後：以原圖徵為範本新增（複製所有屬性）
-                            for (int i = 1; i < cutResults.Count; i++)
+                            // 第二塊以後（面積較小）：以原圖徵為範本新增（複製所有屬性）
+                            for (int i = 1; i < sortedResults.Count; i++)
                             {
                                 var newAttribs = new Dictionary<string, object>();
 
@@ -124,7 +160,7 @@ namespace TestCut
                                         newAttribs[field.Name] = val;
                                 }
 
-                                editOp.Create(TargetLayer, cutResults[i], newAttribs);
+                                editOp.Create(TargetLayer, sortedResults[i], newAttribs);
                             }
                         }
                     }
