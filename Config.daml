@@ -25,6 +25,7 @@
           <!-- host controls within groups -->
           <button refID="TestCut_Cut_ShowButton" size="large" />
           <tool refID="TestCut_CutTool" size="large" />
+          <button refID="TestCut_DockpaneFind" size="large" />
         </group>
       </groups>
       <controls>
@@ -35,6 +36,9 @@
         <tool id="TestCut_CutTool" caption="CutTool" className="CutTool" loadOnClick="true" smallImage="GenericButtonRed16" largeImage="GenericButtonRed32" condition="esri_mapping_mapPane">
           <tooltip heading="Tooltip Heading">Tooltip text<disabledText /></tooltip>
         </tool>
+        <button id="TestCut_DockpaneFind" caption="DockpaneFind" className="DockpaneFind" loadOnClick="true" smallImage="GenericButtonBlue16" largeImage="GenericButtonBlue32">
+          <tooltip heading="Tooltip Heading">Tooltip text<disabledText /></tooltip>
+        </button>
       </controls>
       <dockPanes>
         <dockPane id="TestCut_Cut" caption="Cut" smallImage="BexDog16" className="CutViewModel" dock="group" dockWith="esri_core_projectDockPane">
